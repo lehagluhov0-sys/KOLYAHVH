@@ -105,12 +105,15 @@ public final class ClickGuiScreen extends Screen {
     private void drawMainHeader(MatrixStack matrices, int x, int y) {
         fill(matrices, x + 1, y + 1, x + MAIN_W - 1, y + HEADER_H, C_PANEL_ALT);
         fill(matrices, x + SIDEBAR_W, y + HEADER_H, x + SIDEBAR_W + 1, y + MAIN_H - 1, C_BORDER);
+        fill(matrices, x + 1, y + 1, x + MAIN_W - 1, y + 3, C_ACCENT);
 
-        textRenderer.drawWithShadow(matrices, "KOLYA", x + 13, y + 9, C_TEXT);
-        textRenderer.drawWithShadow(matrices, "HVH", x + 59, y + 9, C_ACCENT);
-        textRenderer.drawWithShadow(matrices, "CLIENT / 1.16.5", x + 13, y + 22, C_MUTED);
+        fill(matrices, x + 11, y + 9, x + 33, y + 31, C_ACCENT_DARK);
+        textRenderer.drawWithShadow(matrices, "K", x + 18, y + 15, C_TEXT);
+        textRenderer.drawWithShadow(matrices, "KOLYA", x + 41, y + 9, C_TEXT);
+        textRenderer.drawWithShadow(matrices, "CLIENT", x + 83, y + 9, C_ACCENT);
+        textRenderer.drawWithShadow(matrices, "VISUAL INTERFACE / 1.16.5", x + 41, y + 22, C_MUTED);
 
-        String version = KolyaClient.VERSION;
+        String version = "V" + KolyaClient.VERSION;
         textRenderer.drawWithShadow(matrices, version,
                 x + MAIN_W - textRenderer.getWidth(version) - 12, y + 14, C_MUTED);
     }
