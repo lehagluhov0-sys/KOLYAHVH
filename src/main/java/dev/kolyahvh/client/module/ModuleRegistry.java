@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Registry for visual and interface-only settings.
+ *
+ * These entries are UI placeholders: toggling them changes the ClickGUI state
+ * and saved configuration only. They do not automate or alter gameplay actions.
+ */
 public final class ModuleRegistry {
     private static final List<ClientModule> MODULES = new ArrayList<ClientModule>();
     private static boolean initialized;
@@ -17,52 +23,41 @@ public final class ModuleRegistry {
         }
         initialized = true;
 
-        MODULES.add(new ClientModule("Aim Assist", "Настройки наведения", ModuleCategory.COMBAT)
-                .addNumber("Range", 1.0D, 6.0D, 0.1D, 3.5D)
-                .addNumber("FOV", 10.0D, 180.0D, 1.0D, 90.0D)
-                .addBoolean("Players only", true));
+        MODULES.add(new ClientModule("Watermark", "Логотип и подпись клиента", ModuleCategory.INTERFACE)
+                .addMode("Style", "Gradient", "Minimal", "Mono")
+                .addBoolean("Show version", true));
 
-        MODULES.add(new ClientModule("Trigger Assist", "Параметры вспомогательного клика", ModuleCategory.COMBAT)
-                .addNumber("CPS", 1.0D, 20.0D, 1.0D, 8.0D)
-                .addBoolean("Players only", true));
+        MODULES.add(new ClientModule("Array List", "Список элементов интерфейса", ModuleCategory.INTERFACE)
+                .addMode("Alignment", "Right", "Left")
+                .addNumber("Opacity", 30.0D, 100.0D, 5.0D, 85.0D));
 
-        MODULES.add(new ClientModule("Velocity", "Параметры обработки отбрасывания", ModuleCategory.COMBAT)
-                .addNumber("Horizontal", 0.0D, 100.0D, 1.0D, 80.0D)
-                .addNumber("Vertical", 0.0D, 100.0D, 1.0D, 80.0D));
-
-        MODULES.add(new ClientModule("Sprint", "Настройки бега", ModuleCategory.MOVEMENT)
-                .addBoolean("Keep sprint", true)
-                .addMode("Mode", "Legit", "Omni"));
-
-        MODULES.add(new ClientModule("Safe Walk", "Настройки движения у края блоков", ModuleCategory.MOVEMENT)
-                .addBoolean("Sneak at edge", true));
-
-        MODULES.add(new ClientModule("Step", "Высота автоматического шага", ModuleCategory.MOVEMENT)
-                .addNumber("Height", 0.5D, 2.5D, 0.1D, 1.0D));
-
-        MODULES.add(new ClientModule("Auto Tool", "Выбор инструмента", ModuleCategory.PLAYER)
-                .addBoolean("Only best tool", true)
-                .addMode("Switch", "Silent", "Visible"));
-
-        MODULES.add(new ClientModule("Full Bright", "Параметры яркости", ModuleCategory.RENDER)
-                .addNumber("Brightness", 1.0D, 16.0D, 0.5D, 12.0D));
-
-        MODULES.add(new ClientModule("Player ESP", "Визуальные параметры игроков", ModuleCategory.RENDER)
-                .addNumber("Distance", 8.0D, 128.0D, 1.0D, 64.0D)
-                .addBoolean("Show names", true)
-                .addBoolean("Show invisible", false));
-
-        MODULES.add(new ClientModule("HUD", "Экранные элементы клиента", ModuleCategory.RENDER)
-                .addBoolean("Watermark", true)
-                .addBoolean("Array list", true)
-                .addBoolean("Coordinates", false));
-
-        MODULES.add(new ClientModule("Time Changer", "Вариант отображения времени", ModuleCategory.WORLD)
-                .addMode("Time", "Day", "Sunset", "Night"));
-
-        MODULES.add(new ClientModule("Notifications", "Уведомления интерфейса", ModuleCategory.MISC)
-                .addBoolean("Module notifications", true)
+        MODULES.add(new ClientModule("Notifications", "Всплывающие уведомления интерфейса", ModuleCategory.INTERFACE)
+                .addNumber("Duration", 1.0D, 5.0D, 0.5D, 2.5D)
                 .addBoolean("Sound", false));
+
+        MODULES.add(new ClientModule("Compact Layout", "Расстояния между панелями", ModuleCategory.INTERFACE)
+                .addNumber("Spacing", 4.0D, 16.0D, 1.0D, 8.0D));
+
+        MODULES.add(new ClientModule("FPS Counter", "Вид счётчика кадров в макете HUD", ModuleCategory.RENDER)
+                .addBoolean("Show label", true)
+                .addMode("Format", "FPS 240", "240 FPS"));
+
+        MODULES.add(new ClientModule("Coordinates", "Формат строки координат", ModuleCategory.RENDER)
+                .addMode("Format", "XYZ", "X / Y / Z", "Compact")
+                .addBoolean("Show label", true));
+
+        MODULES.add(new ClientModule("Time Display", "Вид часов на экране", ModuleCategory.RENDER)
+                .addMode("Format", "24-hour", "12-hour")
+                .addBoolean("Show seconds", false));
+
+        MODULES.add(new ClientModule("World Clock", "Демонстрационный индикатор времени", ModuleCategory.WORLD)
+                .addMode("Style", "Digital", "Minimal", "Text"));
+
+        MODULES.add(new ClientModule("Menu Blur", "Визуальный эффект фона меню", ModuleCategory.MISC)
+                .addNumber("Intensity", 0.0D, 20.0D, 1.0D, 10.0D));
+
+        MODULES.add(new ClientModule("UI Feedback", "Подсветка действий интерфейса", ModuleCategory.MISC)
+                .addBoolean("Action highlight", true));
     }
 
     public static List<ClientModule> getModules() {
