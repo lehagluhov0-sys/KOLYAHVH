@@ -14,27 +14,27 @@ import java.util.List;
 import java.util.Locale;
 
 public final class ClickGuiScreen extends Screen {
-    private static final int MAIN_W = 360;
-    private static final int MAIN_H = 292;
-    private static final int SETTINGS_W = 218;
+    private static final int MAIN_W = 420;
+    private static final int MAIN_H = 316;
+    private static final int SETTINGS_W = 210;
     private static final int HEADER_H = 38;
-    private static final int SIDEBAR_W = 112;
-    private static final int MODULE_ROW_H = 34;
+    private static final int SIDEBAR_W = 122;
+    private static final int MODULE_ROW_H = 38;
     private static final int SETTING_ROW_H = 34;
 
     private static final int C_OVERLAY = 0x99000000;
-    private static final int C_PANEL = 0xF10D0918;
-    private static final int C_PANEL_ALT = 0xF9161025;
-    private static final int C_PANEL_HOVER = 0xFF21152F;
-    private static final int C_BORDER = 0xFF38224F;
-    private static final int C_ACCENT = 0xFFBD59FF;
-    private static final int C_ACCENT_DARK = 0xFF762CFF;
-    private static final int C_TEXT = 0xFFF8F4FF;
-    private static final int C_MUTED = 0xFFAA9ABB;
-    private static final int C_GREEN = 0xFF68E3B0;
-    private static final int C_RED = 0xFFE27689;
+    private static final int C_PANEL = 0xF3100E1A;
+    private static final int C_PANEL_ALT = 0xF91B1729;
+    private static final int C_PANEL_HOVER = 0xFF28233E;
+    private static final int C_BORDER = 0xFF3B3654;
+    private static final int C_ACCENT = 0xFFC6A7FF;
+    private static final int C_ACCENT_DARK = 0xFF8061DF;
+    private static final int C_TEXT = 0xFFF5F2FF;
+    private static final int C_MUTED = 0xFFAAA5BD;
+    private static final int C_GREEN = 0xFF79D8B2;
+    private static final int C_RED = 0xFF777188;
 
-    private ModuleCategory selectedCategory = ModuleCategory.COMBAT;
+    private ModuleCategory selectedCategory = ModuleCategory.INTERFACE;
     private ClientModule settingsModule;
     private ClientSetting.NumberValue draggingSetting;
     private boolean waitingForBind;
@@ -140,14 +140,14 @@ public final class ClickGuiScreen extends Screen {
             rowY += 31;
         }
 
-        textRenderer.drawWithShadow(matrices, "RIGHT SHIFT", x + 12, y + MAIN_H - 22, C_MUTED);
+        textRenderer.drawWithShadow(matrices, "RIGHT SHIFT  /  ESC", x + 12, y + MAIN_H - 22, C_MUTED);
     }
 
     private void drawModules(MatrixStack matrices, int x, int y, int mouseX, int mouseY) {
         int contentX = x + SIDEBAR_W + 12;
         textRenderer.drawWithShadow(matrices, selectedCategory.getTitle().toUpperCase(Locale.ROOT),
                 contentX, y + 50, C_TEXT);
-        textRenderer.drawWithShadow(matrices, "MODULES",
+        textRenderer.drawWithShadow(matrices, "VISUAL COMPONENTS",
                 contentX, y + 63, C_MUTED);
 
         List<ClientModule> modules = ModuleRegistry.getModules(selectedCategory);
@@ -166,14 +166,14 @@ public final class ClickGuiScreen extends Screen {
             int rowColor = hovered || selected ? C_PANEL_HOVER : C_PANEL_ALT;
             fill(matrices, contentX, rowY, x + MAIN_W - 10, rowY + MODULE_ROW_H - 3, rowColor);
             fill(matrices, contentX, rowY, contentX + 3, rowY + MODULE_ROW_H - 3,
-                    module.isEnabled() ? C_GREEN : C_RED);
+                    module.isEnabled() ? C_GREEN : C_BORDER);
 
             textRenderer.drawWithShadow(matrices, module.getName(), contentX + 10, rowY + 5,
                     module.isEnabled() ? C_TEXT : C_MUTED);
             textRenderer.drawWithShadow(matrices, module.getDescription(), contentX + 10, rowY + 18,
                     C_MUTED);
 
-            String state = module.isEnabled() ? "ON" : "OFF";
+            String state = module.isEnabled() ? "ACTIVE" : "OFF";
             int stateColor = module.isEnabled() ? C_GREEN : C_MUTED;
             textRenderer.drawWithShadow(matrices, state,
                     x + MAIN_W - textRenderer.getWidth(state) - 17, rowY + 10, stateColor);
