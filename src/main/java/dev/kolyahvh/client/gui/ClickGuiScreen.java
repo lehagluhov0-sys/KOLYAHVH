@@ -398,10 +398,4 @@ public final class ClickGuiScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    @Override
-    public void close() {
-        waitingForBind = false;
-        draggingSetting = null;
-        super.close();
-    }
 }
