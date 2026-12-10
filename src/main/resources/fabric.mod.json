@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "kolyahvh",
+  "version": "${version}",
+  "name": "KOLYAHVH",
+  "description": "Personal client project for Minecraft Java 1.16.5",
+  "authors": ["KOLYAHVH"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.kolyahvh.client.KolyaClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.14.0",
+    "minecraft": "~1.16.5",
+    "java": ">=8"
+  }
+}
