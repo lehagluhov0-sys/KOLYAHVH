@@ -142,10 +142,16 @@
   function showPage(page) {
     $$(".page").forEach(node => node.classList.toggle("active",node.id === "page-"+page));
     $$(".nav-item").forEach(node => node.classList.toggle("active",node.dataset.page === page));
-    const active = $(".nav-item.active");
-    const label = active ? active.textContent.trim().toUpperCase() : page.toUpperCase();
+    const labels = {
+      home:"OVERVIEW",
+      clickgui:"CLICKGUI",
+      hud:"HUD EDITOR",
+      configs:"PROFILES",
+      settings:"APPEARANCE",
+      about:"ABOUT"
+    };
     const crumb = $("#crumb-name");
-    if (crumb) crumb.textContent = page === "home" ? "OVERVIEW" : label;
+    if (crumb) crumb.textContent = labels[page] || page.toUpperCase();
     window.scrollTo({top:0,behavior:state.preferences.animations ? "smooth" : "auto"});
   }
 
