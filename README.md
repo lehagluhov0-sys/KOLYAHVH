@@ -35,3 +35,5 @@
 - src/main/resources/fabric.mod.json — метаданные Fabric-мода.
 
 Исходный HTML-макет остаётся в prototype/.
+
+Текущая ветка разработки: `gui-foundation`.
