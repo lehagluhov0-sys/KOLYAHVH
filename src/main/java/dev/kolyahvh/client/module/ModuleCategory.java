@@ -1,9 +1,7 @@
 package dev.kolyahvh.client.module;
 
 public enum ModuleCategory {
-    COMBAT("Combat"),
-    MOVEMENT("Movement"),
-    PLAYER("Player"),
+    INTERFACE("Interface"),
     RENDER("Render"),
     WORLD("World"),
     MISC("Misc");
