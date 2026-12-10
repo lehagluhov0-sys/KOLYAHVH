@@ -1,39 +1,42 @@
 # KOLYAHVH
 
-Клиентский проект для **Minecraft Java 1.16.5 + Fabric**.
+Визуальный клиентский проект для **Minecraft Java 1.16.5 + Fabric**.
 
-## Что уже добавлено
+## Состав проекта
 
 - отдельный Java/Fabric-каркас;
-- ClickGUI в тёмной фиолетовой теме;
-- категории Combat, Movement, Player, Render, World и Misc;
-- ЛКМ по модулю — переключить состояние;
-- ПКМ по модулю — открыть его настройки;
-- Boolean, Mode и Number-настройки;
-- перетаскиваемые слайдеры;
-- назначение клавиши модулю через строку Key;
-- сохранение состояния и настроек в файле config/kolyahvh.json;
-- Right Shift — открыть ClickGUI.
+- ClickGUI в тёмной графитовой теме с фиолетовым акцентом;
+- категории Interface, Render, World и Misc;
+- настройки Boolean, Mode и Number;
+- назначение клавиш для интерфейсных переключателей;
+- сохранение UI-состояния в `config/kolyahvh.json`;
+- открытие ClickGUI клавишей Right Shift;
+- адаптивный HTML-предпросмотр для телефона в папке `prototype/`;
+- интерактивные страницы Overview, ClickGUI, HUD Editor, Profiles и Appearance;
+- локальное сохранение настроек и профилей в браузере.
 
-**Важно:** на этом этапе элементы модулей являются интерфейсными настройками-заготовками. Они сохраняются в конфигурацию, но ещё не выполняют игровые действия.
+## Важное примечание
+
+Текущая версия сосредоточена на **оформлении и настройках интерфейса**. Элементы в реестре Java — UI-заготовки: их состояние и параметры можно переключать и сохранять, но они не выполняют игровые действия и не автоматизируют управление персонажем.
+
+HTML-предпросмотр автономный: открой `prototype/index.html` в браузере или через Acode. Он меняет только собственный визуальный макет и не подключается к Minecraft.
 
 ## Сборка
 
-Для сборки нужны JDK 17 или новее и Gradle 7.6.1.
+Для сборки нужны JDK 17 и Gradle 7.6.1.
 
 В корне проекта выполнить:
 
     gradle build
 
-Готовый JAR появится в build/libs/. Для запуска нужна установка Fabric Loader 0.14.21 для Minecraft 1.16.5 и Fabric API.
+Готовый JAR появится в `build/libs/`. Для запуска проекта требуется Fabric Loader и Fabric API для Minecraft 1.16.5.
 
 ## Структура
 
-- src/main/java/dev/kolyahvh/client/gui — ClickGUI;
-- src/main/java/dev/kolyahvh/client/module — категории, модули и типы настроек;
-- src/main/java/dev/kolyahvh/client/config — чтение и запись конфигурации;
-- src/main/resources/fabric.mod.json — метаданные Fabric-мода.
+- `src/main/java/dev/kolyahvh/client/gui` — внутриигровой ClickGUI;
+- `src/main/java/dev/kolyahvh/client/module` — категории, UI-элементы и типы настроек;
+- `src/main/java/dev/kolyahvh/client/config` — чтение и запись конфигурации;
+- `src/main/resources/fabric.mod.json` — метаданные Fabric-мода;
+- `prototype/` — мобильный HTML/CSS/JS-предпросмотр.
 
-Исходный HTML-макет остаётся в prototype/.
-
-Текущая ветка разработки: `gui-foundation`.
+Текущая ветка оформления: `gui-foundation`.
