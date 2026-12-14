@@ -23,6 +23,8 @@
   "modules.item_zoom.description": "Magnifies the item under the cursor in inventories",
   "modules.low_fire.name": "Low Fire",
   "modules.low_fire.description": "Moves the first-person fire overlay lower",
+  "modules.smooth_swap.name": "Smooth Swap",
+  "modules.smooth_swap.description": "Smoothly animates item stacks moving between inventory slots",
   "modules.cooldowns.name": "Cooldowns",
   "modules.cooldowns.description": "Item cooldown timers",
   "modules.crosshair.name": "Crosshair",

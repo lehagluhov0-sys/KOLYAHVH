@@ -3,13 +3,16 @@ package fun.enoughvisuals.mixins.minecraft.client.gui.screen;
 import fun.enoughvisuals.systems.modules.modules.utils.LockSlot;
 import fun.enoughvisuals.systems.modules.modules.visual.Cooldowns;
 import fun.enoughvisuals.systems.modules.modules.visual.ItemZoom;
+import fun.enoughvisuals.systems.modules.modules.visual.SmoothSwap;
 import fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import org.lwjgl.glfw.GLFW;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,6 +25,29 @@ public abstract class HandledScreenMixin {
 
     @Shadow
     protected Slot focusedSlot;
+
+    @Shadow
+    @Final
+    protected ScreenHandler handler;
+
+    @Inject(method = "render", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screen/ingame/HandledScreen;drawSlots(Lnet/minecraft/client/gui/DrawContext;)V"))
+    private void enough$updateSmoothSwap(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        SmoothSwap swap = SmoothSwap.getInstance();
+        if (swap != null && swap.isEnabled()) {
+            swap.update(handler);
+        }
+    }
+
+    @Inject(method = "render", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screen/ingame/HandledScreen;drawSlots(Lnet/minecraft/client/gui/DrawContext;)V",
+            shift = At.Shift.AFTER))
+    private void enough$renderSmoothSwap(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        SmoothSwap swap = SmoothSwap.getInstance();
+        if (swap != null && swap.isEnabled()) {
+            swap.render(context);
+        }
+    }
 
     @Inject(method = "render", at = @At("TAIL"))
     private void enough$renderCooldowns(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
@@ -88,8 +114,13 @@ public abstract class HandledScreenMixin {
         }
     }
 
-    @Inject(method = "drawSlot", at = @At("HEAD"))
+    @Inject(method = "drawSlot", at = @At("HEAD"), cancellable = true)
     private void enough$itemZoomBegin(DrawContext context, Slot slot, CallbackInfo ci) {
+        SmoothSwap swap = SmoothSwap.getInstance();
+        if (swap != null && swap.isEnabled() && swap.hides(slot)) {
+            ci.cancel();
+            return;
+        }
         context.getMatrices().push();
         ItemZoom module = ItemZoom.getInstance();
         if (module == null || !module.isEnabled()) {

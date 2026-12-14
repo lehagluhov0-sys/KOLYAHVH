@@ -101,6 +101,7 @@ public final class EnoughCore {
                 new CinematicCamera(),
                 new ItemZoom(),
                 new LowFire(),
+                new SmoothSwap(),
                 new Animations(),
                 new WorldTweaks(),
                 new SkyBox(),

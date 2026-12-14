@@ -12,6 +12,7 @@ feature purpose as well as the module names.
 | CinematicCamera | Cinematic Camera | Adapted and registered |
 | ItemZoom | Item Zoom | Adapted and registered |
 | LowFire | Low Fire | Adapted and registered |
+| SmoothSwap | Smooth Swap | Adapted and registered |
 
 ## Already covered by EnoughVisuals
 
