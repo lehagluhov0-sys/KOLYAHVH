@@ -85,10 +85,42 @@ jobs:
             Set-Content -LiteralPath "settings.gradle" -Value $settings -Encoding utf8
           }
 
+          # Create original KOLYA CLIENT branding instead of shipping an upstream client logo.
+          Add-Type -AssemblyName System.Drawing
+          $iconDirectory = "src/main/resources/assets/kolya/logo"
+          New-Item -ItemType Directory -Force -Path $iconDirectory | Out-Null
+          $iconPath = Join-Path $iconDirectory "icon.png"
+          $bitmap = New-Object System.Drawing.Bitmap 256, 256
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $graphics.Clear([System.Drawing.Color]::FromArgb(9, 7, 17))
+          $gradient = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+            (New-Object System.Drawing.Rectangle 0, 0, 256, 256),
+            [System.Drawing.Color]::FromArgb(189, 89, 255),
+            [System.Drawing.Color]::FromArgb(88, 34, 190),
+            45.0
+          )
+          $graphics.FillEllipse($gradient, 18, 18, 220, 220)
+          $inner = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(16, 10, 28))
+          $graphics.FillEllipse($inner, 31, 31, 194, 194)
+          $font = New-Object System.Drawing.Font("Arial", 132, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+          $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+          $graphics.DrawString("K", $font, $white, (New-Object System.Drawing.RectangleF 16, 12, 224, 232), $format)
+          $bitmap.Save($iconPath, [System.Drawing.Imaging.ImageFormat]::Png)
+          $format.Dispose(); $white.Dispose(); $font.Dispose(); $inner.Dispose(); $gradient.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
+
+          $corePath = "src/main/java/fun/enoughvisuals/EnoughCore.java"
+          $core = Get-Content -LiteralPath $corePath -Raw
+          $core = $core.Replace("assets/enough/logo/icon.png", "assets/kolya/logo/icon.png")
+          Set-Content -LiteralPath $corePath -Value $core -Encoding utf8
+
           $metadataPath = "src/main/resources/fabric.mod.json"
           $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
           $metadata.id = "kolya_client"
-          $metadata.license = "GPL-3.0-only"
+          $metadata.license = "GPL-3.0-only"\n          $metadata.icon = "assets/kolya/logo/icon.png"
           $metadata.contact.homepage = "https://github.com/lehagluhov0-sys/KOLYAHVH"
           $metadata | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $metadataPath -Encoding utf8
 
