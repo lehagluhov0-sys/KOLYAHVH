@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,12 +32,21 @@ jobs:
 
       - name: Build remapped Fabric mod
         shell: pwsh
-        run: .\gradlew.bat remapJar --no-daemon --stacktrace
+        run: .\\gradlew.bat remapJar --no-daemon --stacktrace
 
-      - name: Upload mod JAR
+      - name: Upload mod JAR as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: KOLYA-Visuals-Minecraft-1.21.4-Fabric
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: KOLYA Visuals v1.0.${{ github.run_number }}
+          generate_release_notes: true
+          files: build/libs/*.jar
