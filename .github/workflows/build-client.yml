@@ -1,0 +1,42 @@
+name: Build KOLYA CLIENT
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "build.gradle"
+      - "gradle.properties"
+      - "settings.gradle"
+      - "cosmetic-build/**"
+      - "libs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build remapped Fabric mod
+        shell: pwsh
+        run: .\gradlew.bat remapJar --no-daemon --stacktrace
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: KOLYA-CLIENT-Minecraft-1.21.4-Fabric
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
