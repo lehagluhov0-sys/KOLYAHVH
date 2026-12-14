@@ -2,6 +2,7 @@ package fun.enoughvisuals.mixins.minecraft.client.gui.screen;
 
 import fun.enoughvisuals.systems.modules.modules.utils.LockSlot;
 import fun.enoughvisuals.systems.modules.modules.visual.Cooldowns;
+import fun.enoughvisuals.systems.modules.modules.visual.ItemZoom;
 import fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -87,6 +88,26 @@ public abstract class HandledScreenMixin {
         }
     }
 
+    @Inject(method = "drawSlot", at = @At("HEAD"))
+    private void enough$itemZoomBegin(DrawContext context, Slot slot, CallbackInfo ci) {
+        context.getMatrices().push();
+        ItemZoom module = ItemZoom.getInstance();
+        if (module == null || !module.isEnabled()) {
+            return;
+        }
+        float scale = module.scaleFor(slot, slot == focusedSlot);
+        if (scale <= 1.001f) {
+            return;
+        }
+        context.getMatrices().translate(slot.x + 8.0, slot.y + 8.0, 50.0);
+        context.getMatrices().scale(scale, scale, 1.0f);
+        context.getMatrices().translate(-(slot.x + 8.0), -(slot.y + 8.0), 0.0);
+    }
+
+    @Inject(method = "drawSlot", at = @At("RETURN"))
+    private void enough$itemZoomEnd(DrawContext context, Slot slot, CallbackInfo ci) {
+        context.getMatrices().pop();
+    }
     @Inject(method = "drawMouseoverTooltip", at = @At("HEAD"), cancellable = true)
     private void enough$suppressShulkerVanillaTooltip(DrawContext context, int mouseX, int mouseY, CallbackInfo ci) {
         fun.enoughvisuals.systems.modules.modules.visual.ShulkerPreview module = fun.enoughvisuals.systems.modules.modules.visual.ShulkerPreview.getInstance();
