@@ -2,7 +2,6 @@ package fun.enoughvisuals.mixins.minecraft.client.gui.hud;
 
 import fun.enoughvisuals.systems.modules.modules.visual.Animations;
 import fun.enoughvisuals.systems.modules.modules.visual.ChatHeads;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fun.enoughvisuals.systems.modules.modules.client.Globals;
 import fun.enoughvisuals.systems.modules.modules.utils.ChatHelper;
 import fun.enoughvisuals.utils.font.CustomFontRenderer;
@@ -15,10 +14,12 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.hud.ChatHudLine;
 import net.minecraft.client.gui.hud.MessageIndicator;
+import net.minecraft.client.util.ChatMessages;
 import net.minecraft.network.message.MessageSignatureData;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.text.StringVisitable;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Final;
@@ -28,6 +29,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.HashMap;
@@ -86,23 +88,15 @@ public abstract class ChatHudMixin {
         }
     }
 
-    @ModifyArg(
-            method = "addVisibleMessage",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/util/ChatMessages;breakRenderedChatMessageLines(Lnet/minecraft/text/StringVisitable;ILnet/minecraft/client/font/TextRenderer;)Ljava/util/List;"),
-            index = 1
-    )
-    private int enough$chatHeadsWrapWidth(int width) {
-        ChatHeads heads = ChatHeads.getInstance();
-        return heads != null && heads.isEnabled() ? heads.wrapWidth(width) : width;
-    }
-
-    @ModifyExpressionValue(
+    @Redirect(
             method = "addVisibleMessage",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/util/ChatMessages;breakRenderedChatMessageLines(Lnet/minecraft/text/StringVisitable;ILnet/minecraft/client/font/TextRenderer;)Ljava/util/List;")
     )
-    private List<OrderedText> enough$chatHeadsCountLines(List<OrderedText> lines) {
+    private List<OrderedText> enough$chatHeadsLines(StringVisitable content, int width, TextRenderer renderer) {
+        ChatHeads heads = ChatHeads.getInstance();
+        int adjustedWidth = heads != null && heads.isEnabled() ? heads.wrapWidth(width) : width;
+        List<OrderedText> lines = ChatMessages.breakRenderedChatMessageLines(content, adjustedWidth, renderer);
         enough$chatHeadsLineCount = lines.size();
         return lines;
     }
