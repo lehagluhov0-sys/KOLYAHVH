@@ -1,0 +1,212 @@
+name: Import EnoughVisuals base and build KOLYA CLIENT
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-and-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout KOLYA CLIENT
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Download open-source bases
+        shell: pwsh
+        run: |
+          $ev = Join-Path $env:RUNNER_TEMP "enoughvisuals"
+          $zv = Join-Path $env:RUNNER_TEMP "zerovisual"
+          git clone --depth 1 --branch master https://github.com/Wounsee/enoughvisuals-1.21.git $ev
+          git clone --depth 1 --branch main https://github.com/ZeroCoder407/ZeroVisual.git $zv
+          "ENOUGHVISUALS_PATH=$ev" >> $env:GITHUB_ENV
+          "ZEROVISUAL_PATH=$zv" >> $env:GITHUB_ENV
+
+      - name: Import base, rebrand and audit additions
+        shell: pwsh
+        run: |
+          $source = $env:ENOUGHVISUALS_PATH
+          Get-ChildItem -LiteralPath $source -Force |
+            Where-Object { $_.Name -ne ".git" -and $_.Name -ne "README.md" } |
+            ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination "." -Recurse -Force }
+
+          $infoPath = "src/main/java/fun/enoughvisuals/Info.java"
+          @'
+          package fun.enoughvisuals;
+
+          /**
+           * KOLYA CLIENT identity. The upstream package namespace is retained
+           * to preserve compatibility with the original EnoughVisuals code.
+           */
+          public final class Info {
+              public static final String MOD_ID = "kolya_client";
+              public static final String NAME = "KOLYA CLIENT";
+              public static final String DISPLAY_NAME = "KOLYA CLIENT";
+              public static final String VERSION = "0.1.0";
+              public static final String MINECRAFT_VERSION = "1.21.4";
+              public static final String WINDOW_TITLE = DISPLAY_NAME + " " + VERSION;
+              public static final String DESCRIPTION = NAME + " - " + MINECRAFT_VERSION;
+              public static final String CHAT_PREFIX = NAME + " » ";
+
+              private Info() {
+              }
+          }
+          '@ | Set-Content -LiteralPath $infoPath -Encoding utf8
+
+          $gradlePath = "build.gradle"
+          $gradle = Get-Content -LiteralPath $gradlePath -Raw
+          $gradle = $gradle.Replace('"enoughvisuals" {', '"kolya_client" {')
+          $gradle = $gradle.Replace('"mod_name": "EnoughVisuals"', '"mod_name": "KOLYA CLIENT"')
+          $gradle = $gradle.Replace('"mod_description": "EnoughVisuals - ${project.minecraft_version}"', '"mod_description": "KOLYA CLIENT - ${project.minecraft_version}"')
+          Set-Content -LiteralPath $gradlePath -Value $gradle -Encoding utf8
+
+          $propertiesPath = "gradle.properties"
+          $properties = Get-Content -LiteralPath $propertiesPath -Raw
+          $properties = $properties -replace '(?m)^maven_group=.*$', 'maven_group=com.kolyaclient'
+          $properties = $properties -replace '(?m)^archives_base_name=.*$', 'archives_base_name=kolya-client'
+          Set-Content -LiteralPath $propertiesPath -Value $properties -Encoding utf8
+
+          if (Test-Path "settings.gradle") {
+            $settings = Get-Content -LiteralPath "settings.gradle" -Raw
+            $settings = $settings -replace "rootProject.name\s*=\s*['""][^'""]+['""]", "rootProject.name = 'KOLYA CLIENT'"
+            Set-Content -LiteralPath "settings.gradle" -Value $settings -Encoding utf8
+          }
+
+          $metadataPath = "src/main/resources/fabric.mod.json"
+          $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+          $metadata.id = "kolya_client"
+          $metadata.license = "GPL-3.0-only"
+          $metadata.contact.homepage = "https://github.com/lehagluhov0-sys/KOLYAHVH"
+          $metadata | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $metadataPath -Encoding utf8
+
+          @'
+          # KOLYA CLIENT
+
+          **Визуальный клиент для Minecraft Java Edition 1.21.4 на Fabric.**
+
+          KOLYA CLIENT ориентирован на визуальные эффекты, настраиваемый интерфейс, HUD и клиентские QoL-функции. Основой служит открытый проект EnoughVisuals; его визуальные модули и настройки сохраняются. ClickGUI открывается клавишей **Right Shift**.
+
+          ## Платформа
+
+          - Minecraft Java Edition **1.21.4**
+          - Fabric Loader **0.18.4+**
+          - Fabric API
+          - Java **21**
+          - Сборка для ПК, в первую очередь Windows
+
+          ## Визуальная основа
+
+          Сохраняются модули EnoughVisuals, включая Shader Player, TargetESP, Trails, Particles, Jump Circle, China Hat, Kill / Attack Effect, Motion Blur, ColorPlus, Atmosphere, Shader Sky, Item Physics, Prediction и остальные визуальные функции оригинальной основы.
+
+          ## Сборка на Windows
+
+          1. Установите JDK 21.
+          2. Откройте папку проекта в терминале.
+          3. Выполните:
+
+          ```powershell
+          .\gradlew.bat remapJar
+          ```
+
+          Готовый мод будет находиться в `build/libs/`. Для запуска dev-клиента используйте `.gradlew.bat runClient`.
+
+          ## Структура
+
+          - `src/main/java` — исходный код клиента и модулей.
+          - `src/main/resources` — текстуры, шейдеры, языки и метаданные.
+          - `cosmetic-build/` — вложенная сборка косметики.
+          - `libs/` — локальные зависимости.
+          - `scripts/` — вспомогательные инструменты.
+
+          ## Дополнительные модули
+
+          Кандидаты из ZeroVisual для 1.21.4 проходят отдельную проверку на дубли и совместимость. В клиент переносятся только действительно отсутствующие функции; простой перенос чужого GUI или второго клиентского мода не считается интеграцией.
+
+          ## Лицензия и авторство
+
+          Основа распространяется по **GNU GPL v3**. Сохраняйте файл `LICENSE`, авторские уведомления и лицензии сторонних компонентов. KOLYA CLIENT — самостоятельное название и оформление; проект не является официальной сборкой EnoughVisuals или ZeroVisual.
+          '@ | Set-Content -LiteralPath "README.md" -Encoding utf8
+
+          @'
+          # Upstream acknowledgements
+
+          KOLYA CLIENT uses the open-source Minecraft 1.21.4 Fabric project
+          [EnoughVisuals](https://github.com/Wounsee/enoughvisuals-1.21) as its
+          visual foundation. The source code is distributed under GNU GPL v3.
+          Upstream package names are retained where needed for compatibility.
+
+          Third-party component notices and license files are retained in
+          `cosmetic-build/` and `libs/`. Check those notices before redistributing
+          a compiled build.
+
+          [ZeroVisual](https://github.com/ZeroCoder407/ZeroVisual) is used only
+          as a reference for feature-gap analysis at this stage. Its name and
+          logo are not used as KOLYA CLIENT branding.
+          '@ | Set-Content -LiteralPath "UPSTREAM_NOTICES.md" -Encoding utf8
+
+          $baseModuleDir = "src/main/java/fun/enoughvisuals/systems/modules/modules"
+          $zeroModuleDir = Join-Path $env:ZEROVISUAL_PATH "1.21.4/src/main/java/com/zerovisual/module/impl"
+          $baseNames = @()
+          if (Test-Path $baseModuleDir) {
+            $baseNames = Get-ChildItem -LiteralPath $baseModuleDir -Filter "*.java" -Recurse | ForEach-Object { $_.BaseName.ToLowerInvariant() }
+          }
+          $zeroFiles = Get-ChildItem -LiteralPath $zeroModuleDir -Filter "*.java" -Recurse
+          $aliases = @{
+            "targetesp" = "targetesp"
+            "jumpcircles" = "jumpcircle"
+            "freelook" = "freelook"
+            "fullbright" = "fullbright"
+          }
+          $mappedBase = @($baseNames)
+          $matched = @()
+          $missing = @()
+          foreach ($file in $zeroFiles) {
+            $name = $file.BaseName.ToLowerInvariant()
+            $mapped = if ($aliases.ContainsKey($name)) { $aliases[$name] } else { $name }
+            if ($mappedBase -contains $mapped) { $matched += $file.BaseName } else { $missing += $file.BaseName }
+          }
+          $audit = @("# ZeroVisual 1.21.4 feature-gap audit", "", "This is a filename-level first pass. Similar names can still have different behavior, and differently named modules can overlap. No ZeroVisual code is copied into the runtime by this report.", "", "## Same-name or mapped matches", "")
+          $audit += ($matched | Sort-Object -Unique | ForEach-Object { "- $_" })
+          $audit += @("", "## Candidates requiring code-level review", "")
+          $audit += ($missing | Sort-Object -Unique | ForEach-Object { "- $_" })
+          $audit += @("", "## Source", "", "- EnoughVisuals: https://github.com/Wounsee/enoughvisuals-1.21", "- ZeroVisual 1.21.4: https://github.com/ZeroCoder407/ZeroVisual/tree/main/1.21.4", "")
+          $audit | Set-Content -LiteralPath "ZERO_VISUAL_AUDIT.md" -Encoding utf8
+
+      - name: Commit imported source
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "feat: import and rebrand EnoughVisuals as KOLYA CLIENT"
+            git push origin HEAD:main
+          } else {
+            Write-Host "No source changes to commit."
+          }
+
+      - name: Build KOLYA CLIENT
+        shell: pwsh
+        run: .\gradlew.bat remapJar --no-daemon --stacktrace
+
+      - name: Upload mod JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KOLYA-CLIENT-Minecraft-1.21.4-Fabric
+          path: build/libs/*.jar
+          if-no-files-found: warn
