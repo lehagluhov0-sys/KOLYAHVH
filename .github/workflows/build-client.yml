@@ -2,7 +2,7 @@ name: Build KOLYA CLIENT
 
 on:
   push:
-    branches: [main]
+    branches: [main, audit/zerovisual-visual-parity]
     paths:
       - "src/**"
       - "build.gradle"
