@@ -35,12 +35,12 @@ jobs:
         shell: pwsh
         run: |
           $source = Get-Content "src/main/java/fun/enoughvisuals/Info.java" -Raw
-          if ($source -notmatch 'VERSION\\s*=\\s*"([^"]+)"') { throw "Could not read mod version from Info.java" }
+          if ($source -notmatch 'VERSION\s*=\s*"([^"]+)"') { throw "Could not read mod version from Info.java" }
           "mod_version=$($Matches[1])" >> $env:GITHUB_OUTPUT
 
       - name: Build remapped Fabric mod
         shell: pwsh
-        run: .\\gradlew.bat remapJar --no-daemon --stacktrace
+        run: .\gradlew.bat remapJar --no-daemon --stacktrace
 
       - name: Upload mod JAR as workflow artifact
         uses: actions/upload-artifact@v4
