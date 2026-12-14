@@ -120,7 +120,8 @@ jobs:
           $metadataPath = "src/main/resources/fabric.mod.json"
           $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
           $metadata.id = "kolya_client"
-          $metadata.license = "GPL-3.0-only"\n          $metadata.icon = "assets/kolya/logo/icon.png"
+          $metadata.license = "GPL-3.0-only"
+          $metadata.icon = "assets/kolya/logo/icon.png"
           $metadata.contact.homepage = "https://github.com/lehagluhov0-sys/KOLYAHVH"
           $metadata | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $metadataPath -Encoding utf8
 
