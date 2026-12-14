@@ -23,6 +23,8 @@
   "modules.item_zoom.description": "Увеличивает предмет под курсором в инвентаре",
   "modules.low_fire.name": "Low Fire",
   "modules.low_fire.description": "Опускает огненный оверлей от лица игрока",
+  "modules.damage_numbers.name": "Damage Numbers",
+  "modules.damage_numbers.description": "Показывает всплывающие числа при изменении здоровья",
   "modules.smooth_swap.name": "Smooth Swap",
   "modules.smooth_swap.description": "Плавно анимирует перемещение предметов между слотами",
   "modules.cooldowns.name": "Cooldowns",

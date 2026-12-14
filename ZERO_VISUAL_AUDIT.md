@@ -13,6 +13,7 @@ feature purpose as well as the module names.
 | ItemZoom | Item Zoom | Adapted and registered |
 | LowFire | Low Fire | Adapted and registered |
 | SmoothSwap | Smooth Swap | Adapted and registered |
+| DamageNumbers | Damage Numbers | Adapted and registered |
 
 ## Already covered by EnoughVisuals
 

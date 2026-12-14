@@ -102,6 +102,7 @@ public final class EnoughCore {
                 new ItemZoom(),
                 new LowFire(),
                 new SmoothSwap(),
+                new DamageNumbers(),
                 new Animations(),
                 new WorldTweaks(),
                 new SkyBox(),
@@ -186,6 +187,7 @@ public final class EnoughCore {
 
         WorldRenderEvents.BEFORE_ENTITIES.register(ShaderEspRenderer::beginWorldFrame);
         WorldRenderEvents.LAST.register(ShaderEspRenderer::renderInWorld);
+        WorldRenderEvents.LAST.register(DamageNumbers::renderInWorld);
         WorldRenderEvents.LAST.register(AtmoDawnFog::renderInWorld);
         WorldRenderEvents.LAST.register(BlockOverlay::renderInWorld);
         WorldRenderEvents.LAST.register(TargetESP::renderInWorld);

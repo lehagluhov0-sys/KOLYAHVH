@@ -17,6 +17,7 @@ EnoughVisuals module framework:
 - `ItemZoom`
 - `LowFire`
 - `SmoothSwap`
+- `DamageNumbers`
 
 Upstream source: https://github.com/ZeroCoder407/ZeroVisual/tree/main/1.21.4
 
