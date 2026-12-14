@@ -39,10 +39,10 @@ These features are not duplicated as separate ZeroVisual modules:
 These are not yet integrated. Each requires code-level porting and testing against
 the EnoughVisuals framework before it can be considered part of the client:
 
-- ChatHeads, ChatTweaks
+- ChatTweaks
 - Minimap, Nametags
-- DamageNumbers, GlintColor, Seasons, ShieldColor
-- SmoothSwap, ScreenshotPlus
+- GlintColor, Seasons, ShieldColor
+- ScreenshotPlus
 - MusicMenu
 - CrystalOptimizer, EntityCulling, LiteDrops
 
