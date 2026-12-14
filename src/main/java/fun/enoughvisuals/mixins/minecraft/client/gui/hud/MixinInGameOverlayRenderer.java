@@ -1,6 +1,5 @@
 package fun.enoughvisuals.mixins.minecraft.client.gui.hud;
 
-import fun.enoughvisuals.systems.modules.modules.visual.LowFire;
 import fun.enoughvisuals.systems.modules.modules.visual.NoRender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -19,20 +18,6 @@ public class MixinInGameOverlayRenderer {
     private static void onRenderFire(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CallbackInfo ci) {
         if (NoRender.INSTANCE != null && NoRender.INSTANCE.isEnabled() && NoRender.INSTANCE.fire.get()) {
             ci.cancel();
-            return;
-        }
-
-        LowFire lowFire = LowFire.getInstance();
-        if (lowFire != null && lowFire.isEnabled()) {
-            matrices.push();
-            matrices.translate(0.0, -lowFire.offset.get().floatValue(), 0.0);
-        }
-    }
-    @Inject(method = "renderFireOverlay", at = @At("TAIL"))
-    private static void enough$restoreLowFire(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CallbackInfo ci) {
-        LowFire lowFire = LowFire.getInstance();
-        if (lowFire != null && lowFire.isEnabled()) {
-            matrices.pop();
         }
     }
 }

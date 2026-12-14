@@ -10,6 +10,7 @@ This is a filename-level first pass. Similar names can still have different beha
 - AutoReconnect
 - AutoSprint
 - ChinaHat
+- CinematicCamera
 - Cooldowns
 - Crosshair
 - Freelook
@@ -19,8 +20,10 @@ This is a filename-level first pass. Similar names can still have different beha
 - HitParticles
 - HitSound
 - ItemPhysics
+- ItemZoom
 - JumpCircles
 - KillEffect
+- LowFire
 - MotionBlur
 - TargetEsp
 - Trails
@@ -35,7 +38,6 @@ This is a filename-level first pass. Similar names can still have different beha
 - Cape
 - ChatHeads
 - ChatTweaks
-- CinematicCamera
 - ClickGui
 - Compass
 - Coordinates
@@ -51,10 +53,8 @@ This is a filename-level first pass. Similar names can still have different beha
 - HitboxColor
 - HudStyle
 - InfoHud
-- ItemZoom
 - Keystrokes
 - LiteDrops
-- LowFire
 - LowHealth
 - MainMenu
 - Minimap

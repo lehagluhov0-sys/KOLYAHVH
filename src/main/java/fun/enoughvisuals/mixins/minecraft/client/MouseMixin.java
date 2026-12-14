@@ -9,7 +9,6 @@ import fun.enoughvisuals.systems.modules.modules.utils.ItemSwap;
 import fun.enoughvisuals.systems.modules.modules.utils.Macros;
 import fun.enoughvisuals.systems.modules.modules.utils.SendCord;
 import fun.enoughvisuals.systems.modules.modules.utils.SpecBind;
-import fun.enoughvisuals.systems.modules.modules.visual.CinematicCamera;
 import fun.enoughvisuals.systems.modules.modules.visual.FreeLook;
 import fun.enoughvisuals.systems.modules.modules.visual.Zoom;
 import fun.enoughvisuals.systems.modules.modules.visual.WebPanels;
@@ -21,7 +20,6 @@ import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -102,15 +100,6 @@ public class MouseMixin {
             zoom.onMouseScroll(vertical);
             ci.cancel();
         }
-    }
-    @ModifyArg(
-            method = "updateMouse",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/util/math/Smoother;smooth(DD)D"),
-            index = 1
-    )
-    private double enough$cinematicCamera(double time) {
-        return CinematicCamera.smoothingTime(time);
     }
 }
 
