@@ -3,13 +3,13 @@
 Audit date: 2026-12-14  
 Target: Minecraft Java Edition 1.21.4 / Fabric  
 Reference: ZeroVisual `1.21.4` source tree  
-Destination: KOLYA CLIENT (EnoughVisuals-derived)
+Destination: KOLYA Visuals (EnoughVisuals-derived)
 
 ## Result
 
-The reference ZeroVisual 1.21.4 branch contains 29 visual modules. KOLYA CLIENT already has a broader visual module set; exact-name comparison alone is not enough because several features are implemented under different module names.
+The reference ZeroVisual 1.21.4 branch contains 29 visual modules. KOLYA Visuals already has a broader visual module set; exact-name comparison alone is not enough because several features are implemented under different module names.
 
-### Already present in KOLYA CLIENT
+### Already present in KOLYA Visuals
 
 The following ZeroVisual features have matching modules or an existing equivalent in the current project:
 
@@ -22,7 +22,7 @@ The project also already contains additional visual features not in the ZeroVisu
 
 ### Existing equivalents under different names
 
-| ZeroVisual feature | KOLYA CLIENT implementation |
+| ZeroVisual feature | KOLYA Visuals implementation |
 |---|---|
 | TimeChanger | WorldTweaks → client-side custom time |
 | NoWeather | WorldTweaks → custom client weather |
