@@ -25,7 +25,7 @@ import java.util.WeakHashMap;
         name = "Chat Heads",
         id = "chat_heads",
         description = "Показывает головы авторов рядом с сообщениями в чате",
-        category = Category.CLIENT
+        category = Category.VISUAL
 )
 public final class ChatHeads extends Module {
     public static final int OFFSET = 10;
@@ -41,6 +41,7 @@ public final class ChatHeads extends Module {
 
     public ChatHeads() {
         INSTANCE = this;
+        setEnabledSilent(true);
     }
 
     public static ChatHeads getInstance() {
