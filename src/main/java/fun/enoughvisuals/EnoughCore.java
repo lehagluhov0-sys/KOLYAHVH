@@ -336,7 +336,7 @@ public final class EnoughCore {
 
                 .getModContainer("enoughvisuals")
 
-                .flatMap(c -> c.findPath("assets/enough/logo/icon.png"))
+                .flatMap(c -> c.findPath("assets/kolya/logo/icon.png"))
 
                 .orElse(null);
 
@@ -449,3 +449,4 @@ public final class EnoughCore {
         }
     }
 }
+

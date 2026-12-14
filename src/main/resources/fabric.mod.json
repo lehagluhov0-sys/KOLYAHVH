@@ -9,7 +9,7 @@
     "homepage": "https://github.com/lehagluhov0-sys/KOLYAHVH"
   },
   "license": "GPL-3.0-only",
-  "icon": "assets/enough/logo/icon.png",
+  "icon": "assets/kolya/logo/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
