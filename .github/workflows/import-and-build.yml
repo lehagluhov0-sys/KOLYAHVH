@@ -53,7 +53,7 @@ jobs:
 
           $mousePath = "src/main/java/fun/enoughvisuals/mixins/minecraft/client/MouseMixin.java"
           $mouse = Get-Content -LiteralPath $mousePath -Raw
-          if (-not $mouse.Contains("enough$cinematicCamera")) {
+          if (-not $mouse.Contains('enough`$cinematicCamera')) {
             $mouse = $mouse.Replace("import org.spongepowered.asm.mixin.injection.Redirect;", "import org.spongepowered.asm.mixin.injection.ModifyArg;`r`nimport org.spongepowered.asm.mixin.injection.Redirect;")
             $mouseMethod = @'
               @ModifyArg(
@@ -74,7 +74,7 @@ jobs:
 
           $overlayPath = "src/main/java/fun/enoughvisuals/mixins/minecraft/client/gui/hud/MixinInGameOverlayRenderer.java"
           $overlay = Get-Content -LiteralPath $overlayPath -Raw
-          if (-not $overlay.Contains("enough$restoreLowFire")) {
+          if (-not $overlay.Contains('enough`$restoreLowFire')) {
             $overlay = $overlay.Replace("import fun.enoughvisuals.systems.modules.modules.visual.NoRender;", "import fun.enoughvisuals.systems.modules.modules.visual.LowFire;`r`nimport fun.enoughvisuals.systems.modules.modules.visual.NoRender;")
             $oldFireHandler = @'
               @Inject(method = "renderFireOverlay", at = @At("HEAD"), cancellable = true)
@@ -115,7 +115,7 @@ jobs:
 
           $handledPath = "src/main/java/fun/enoughvisuals/mixins/minecraft/client/gui/screen/HandledScreenMixin.java"
           $handled = Get-Content -LiteralPath $handledPath -Raw
-          if (-not $handled.Contains("enough$itemZoomBegin")) {
+          if (-not $handled.Contains('enough`$itemZoomBegin')) {
             $handled = $handled.Replace("import fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;", "import fun.enoughvisuals.systems.modules.modules.visual.ItemZoom;`r`nimport fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;")
             $itemZoomMethods = @'
               @Inject(method = "drawSlot", at = @At("HEAD"))
