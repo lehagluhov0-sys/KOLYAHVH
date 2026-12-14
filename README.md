@@ -1,8 +1,8 @@
-# KOLYA CLIENT
+# KOLYA Visuals
 
-**Визуальный клиент для Minecraft Java Edition 1.21.4 на Fabric.**
+**Визуальный клиентский мод для Minecraft Java Edition 1.21.4 на Fabric.**
 
-KOLYA CLIENT собирает визуальные эффекты, настраиваемый ClickGUI, HUD и клиентские QoL-функции в одном проекте для ПК. Основой служит EnoughVisuals; его исходные визуальные системы, ресурсы и интерфейс сохраняются. Меню открывается клавишей **Right Shift**.
+KOLYA Visuals собирает визуальные эффекты, настраиваемый ClickGUI, HUD и клиентские QoL-функции в одном проекте для ПК. Основой служит EnoughVisuals; его исходные визуальные системы, ресурсы и интерфейс сохраняются. Меню открывается клавишей **Right Shift**.
 
 ## Платформа
 
@@ -13,6 +13,8 @@ KOLYA CLIENT собирает визуальные эффекты, настра�
 | Fabric Loader | 0.18.4+ |
 | Java | 21 |
 | Основная целевая платформа | Windows PC |
+
+![KOLYA Visuals emblem](src/main/resources/assets/kolya/logo/emblem.svg)
 
 ## Визуальная основа EnoughVisuals
 
@@ -65,6 +67,6 @@ KOLYA CLIENT собирает визуальные эффекты, настра�
 
 Проект сохраняет исходную лицензию EnoughVisuals и уведомления сторонних компонентов. Адаптированные модули ZeroVisual остаются под GNU GPL v3; копия текста лицензии находится в `LICENSES/ZEROVISUAL-GPL-3.0.txt`. Перед распространением сборки необходимо учитывать также лицензии зависимостей в `libs/` и `cosmetic-build/`.
 
-**KOLYA CLIENT** — самостоятельное название и оформление. Проект не является официальной сборкой EnoughVisuals или ZeroVisual.
+**KOLYA Visuals** — самостоятельное название и оформление. Проект не является официальной сборкой EnoughVisuals или ZeroVisual.
 
 > Build verification for the latest visual modules is tracked in the pull request's Checks tab.

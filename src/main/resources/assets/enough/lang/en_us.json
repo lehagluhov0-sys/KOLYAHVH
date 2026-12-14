@@ -56,7 +56,7 @@
   "modules.gps.name": "Waypoints",
   "modules.gps.description": "GPS waypoint GUI",
   "modules.globals.name": "Globals",
-  "modules.globals.description": "Shows KOLYA CLIENT users in nametags and chat",
+  "modules.globals.description": "Shows KOLYA Visuals users in nametags and chat",
   "modules.hud.name": "HUD",
   "modules.hud.description": "Controls HUD elements from module settings",
   "modules.hit_particles.name": "Hit Particles",
