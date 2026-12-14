@@ -43,6 +43,108 @@ jobs:
             Where-Object { $_.Name -ne ".git" -and $_.Name -ne ".github" -and $_.Name -ne "README.md" } |
             ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination "." -Recurse -Force }
 
+          # Reapply KOLYA CLIENT integration patches after refreshing the upstream base.
+          $corePath = "src/main/java/fun/enoughvisuals/EnoughCore.java"
+          $core = Get-Content -LiteralPath $corePath -Raw
+          if (-not $core.Contains("new CinematicCamera()")) {
+            $core = $core.Replace("                new Crosshair(),", "                new Crosshair(),`r`n                new CinematicCamera(),`r`n                new ItemZoom(),`r`n                new LowFire(),")
+          }
+          Set-Content -LiteralPath $corePath -Value $core -Encoding utf8
+
+          $mousePath = "src/main/java/fun/enoughvisuals/mixins/minecraft/client/MouseMixin.java"
+          $mouse = Get-Content -LiteralPath $mousePath -Raw
+          if (-not $mouse.Contains("enough$cinematicCamera")) {
+            $mouse = $mouse.Replace("import org.spongepowered.asm.mixin.injection.Redirect;", "import org.spongepowered.asm.mixin.injection.ModifyArg;`r`nimport org.spongepowered.asm.mixin.injection.Redirect;")
+            $mouseMethod = @'
+              @ModifyArg(
+                      method = "updateMouse",
+                      at = @At(value = "INVOKE",
+                              target = "Lnet/minecraft/util/math/Smoother;smooth(DD)D"),
+                      index = 1
+              )
+              private double enough$cinematicCamera(double time) {
+                  return CinematicCamera.smoothingTime(time);
+              }
+          '@
+            $mouse = $mouse.Replace("import fun.enoughvisuals.systems.modules.modules.visual.FreeLook;", "import fun.enoughvisuals.systems.modules.modules.visual.CinematicCamera;`r`nimport fun.enoughvisuals.systems.modules.modules.visual.FreeLook;")
+            $mouseClose = $mouse.LastIndexOf("}")
+            $mouse = $mouse.Substring(0, $mouseClose) + $mouseMethod + "`r`n" + $mouse.Substring($mouseClose)
+          }
+          Set-Content -LiteralPath $mousePath -Value $mouse -Encoding utf8
+
+          $overlayPath = "src/main/java/fun/enoughvisuals/mixins/minecraft/client/gui/hud/MixinInGameOverlayRenderer.java"
+          $overlay = Get-Content -LiteralPath $overlayPath -Raw
+          if (-not $overlay.Contains("enough$restoreLowFire")) {
+            $overlay = $overlay.Replace("import fun.enoughvisuals.systems.modules.modules.visual.NoRender;", "import fun.enoughvisuals.systems.modules.modules.visual.LowFire;`r`nimport fun.enoughvisuals.systems.modules.modules.visual.NoRender;")
+            $oldFireHandler = @'
+              @Inject(method = "renderFireOverlay", at = @At("HEAD"), cancellable = true)
+              private static void onRenderFire(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CallbackInfo ci) {
+                  if (NoRender.INSTANCE != null && NoRender.INSTANCE.isEnabled() && NoRender.INSTANCE.fire.get()) {
+                      ci.cancel();
+                  }
+              }
+          '@
+            $newFireHandler = @'
+              @Inject(method = "renderFireOverlay", at = @At("HEAD"), cancellable = true)
+              private static void onRenderFire(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CallbackInfo ci) {
+                  if (NoRender.INSTANCE != null && NoRender.INSTANCE.isEnabled() && NoRender.INSTANCE.fire.get()) {
+                      ci.cancel();
+                      return;
+                  }
+                  LowFire lowFire = LowFire.getInstance();
+                  if (lowFire != null && lowFire.isEnabled()) {
+                      matrices.push();
+                      matrices.translate(0.0, -lowFire.offset.get().floatValue(), 0.0);
+                  }
+              }
+          '@
+            $overlay = $overlay.Replace($oldFireHandler, $newFireHandler)
+            $popHandler = @'
+              @Inject(method = "renderFireOverlay", at = @At("TAIL"))
+              private static void enough$restoreLowFire(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CallbackInfo ci) {
+                  LowFire lowFire = LowFire.getInstance();
+                  if (lowFire != null && lowFire.isEnabled()) {
+                      matrices.pop();
+                  }
+              }
+          '@
+            $overlayClose = $overlay.LastIndexOf("}")
+            $overlay = $overlay.Substring(0, $overlayClose) + $popHandler + "`r`n" + $overlay.Substring($overlayClose)
+          }
+          Set-Content -LiteralPath $overlayPath -Value $overlay -Encoding utf8
+
+          $handledPath = "src/main/java/fun/enoughvisuals/mixins/minecraft/client/gui/screen/HandledScreenMixin.java"
+          $handled = Get-Content -LiteralPath $handledPath -Raw
+          if (-not $handled.Contains("enough$itemZoomBegin")) {
+            $handled = $handled.Replace("import fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;", "import fun.enoughvisuals.systems.modules.modules.visual.ItemZoom;`r`nimport fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;")
+            $itemZoomMethods = @'
+              @Inject(method = "drawSlot", at = @At("HEAD"))
+              private void enough$itemZoomBegin(DrawContext context, Slot slot, CallbackInfo ci) {
+                  context.getMatrices().push();
+                  ItemZoom module = ItemZoom.getInstance();
+                  if (module == null || !module.isEnabled()) {
+                      return;
+                  }
+                  float scale = module.scaleFor(slot, slot == focusedSlot);
+                  if (scale <= 1.001f) {
+                      return;
+                  }
+                  context.getMatrices().translate(slot.x + 8.0, slot.y + 8.0, 50.0);
+                  context.getMatrices().scale(scale, scale, 1.0f);
+                  context.getMatrices().translate(-(slot.x + 8.0), -(slot.y + 8.0), 0.0);
+              }
+
+              @Inject(method = "drawSlot", at = @At("RETURN"))
+              private void enough$itemZoomEnd(DrawContext context, Slot slot, CallbackInfo ci) {
+                  context.getMatrices().pop();
+              }
+
+          '@
+            $marker = '    @Inject(method = "drawMouseoverTooltip", at = @At("HEAD"), cancellable = true)'
+            $handled = $handled.Replace($marker, $itemZoomMethods + $marker)
+          }
+          Set-Content -LiteralPath $handledPath -Value $handled -Encoding utf8
+
           $infoPath = "src/main/java/fun/enoughvisuals/Info.java"
           @'
           package fun.enoughvisuals;
@@ -90,25 +192,26 @@ jobs:
           $iconDirectory = "src/main/resources/assets/kolya/logo"
           New-Item -ItemType Directory -Force -Path $iconDirectory | Out-Null
           $iconPath = Join-Path $iconDirectory "icon.png"
-          $bitmap = New-Object System.Drawing.Bitmap 256, 256
+          $bitmap = [System.Drawing.Bitmap]::new(256, 256)
           $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
           $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
           $graphics.Clear([System.Drawing.Color]::FromArgb(9, 7, 17))
-          $gradient = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
-            (New-Object System.Drawing.Rectangle 0, 0, 256, 256),
+          $gradient = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
+            [System.Drawing.Rectangle]::new(0, 0, 256, 256),
             [System.Drawing.Color]::FromArgb(189, 89, 255),
             [System.Drawing.Color]::FromArgb(88, 34, 190),
             45.0
           )
           $graphics.FillEllipse($gradient, 18, 18, 220, 220)
-          $inner = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(16, 10, 28))
+          $inner = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(16, 10, 28))
           $graphics.FillEllipse($inner, 31, 31, 194, 194)
-          $font = New-Object System.Drawing.Font("Arial", 132, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-          $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
-          $format = New-Object System.Drawing.StringFormat
+          $font = [System.Drawing.Font]::new("Arial", 132, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+          $white = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::White)
+          $format = [System.Drawing.StringFormat]::new()
           $format.Alignment = [System.Drawing.StringAlignment]::Center
           $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-          $graphics.DrawString("K", $font, $white, (New-Object System.Drawing.RectangleF 16, 12, 224, 232), $format)
+          $graphics.DrawString("K", $font, $white, $rect = [System.Drawing.RectangleF]::new(16, 12, 224, 232)
+          $graphics.DrawString("K", $font, $white, $rect, $format), $format)
           $bitmap.Save($iconPath, [System.Drawing.Imaging.ImageFormat]::Png)
           $format.Dispose(); $white.Dispose(); $font.Dispose(); $inner.Dispose(); $gradient.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
 
