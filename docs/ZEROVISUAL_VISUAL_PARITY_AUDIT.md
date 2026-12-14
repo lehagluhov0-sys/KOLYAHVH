@@ -33,14 +33,12 @@ The project also already contains additional visual features not in the ZeroVisu
 
 These are overlap notes, not claims that every rendering detail is identical.
 
-### Remaining candidates for a dedicated integration
+### Integrated in this branch
 
-- **GlintColor** — implemented in this branch as a native module with theme/custom/rainbow color, brightness control, and render-state restoration.
-- **Nametags** — styled player labels. Must preserve vanilla visibility/team rules and avoid drawing hidden labels through walls.
-- **Seasons** — ambient seasonal particles (leaves, snow, petals). Needs a world-render particle system and cleanup on world/module changes.
-- **ShieldColor** — shield-state tint. Needs a verified 1.21.4 overlay/render hook and safe per-world state cleanup.
-
-The remaining three are not marked complete. Each should be implemented as a native KOLYA CLIENT module, with its own settings, render lifecycle, and tests, rather than copying the upstream module framework. GlintColor is implemented in this branch but still requires a successful CI build and in-game visual verification before it is considered complete.
+- **GlintColor** — native module with theme/custom/rainbow color and brightness control. CI build passed; in-game visual verification is still required.
+- **Seasons** — client-side ambient seasonal particles with Auto / Spring / Summer / Autumn / Winter modes, density and radius settings.
+- **Nametags** — optional accent color and decorative marker applied to the vanilla player label. The vanilla label renderer remains responsible for visibility, depth testing, teams, and distance rules; no through-wall labels are added.
+- **ShieldColor** — first-person held-shield tint with adjustable color and strength. Other shield render paths are not modified.
 
 ## Integration rules
 
@@ -51,10 +49,6 @@ The remaining three are not marked complete. Each should be implemented as a nat
 5. Keep rendering client-side and restore render state after each pass.
 6. Verify with the repository's `remapJar` GitHub Actions workflow before calling a feature complete.
 
-## Next implementation order
+## Verification status
 
-1. Seasons
-2. Nametags
-3. ShieldColor
-
-The order prioritizes contained visual rendering work before features that replace or customize player labels.
+All four candidate modules are now present in the integration branch. The previous CI run verified GlintColor only. The new Seasons, Nametags, and ShieldColor changes must pass a fresh Minecraft 1.21.4 Fabric remapJar build, followed by in-game testing for particle appearance, label visibility, and shield tint restoration.
