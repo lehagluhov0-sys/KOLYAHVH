@@ -30,6 +30,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Read mod version
+        id: version
+        shell: pwsh
+        run: |
+          $source = Get-Content "src/main/java/fun/enoughvisuals/Info.java" -Raw
+          if ($source -notmatch 'VERSION\\s*=\\s*"([^"]+)"') { throw "Could not read mod version from Info.java" }
+          "mod_version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+
       - name: Build remapped Fabric mod
         shell: pwsh
         run: .\\gradlew.bat remapJar --no-daemon --stacktrace
@@ -46,7 +54,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: KOLYA Visuals v1.0.${{ github.run_number }}
+          tag_name: v${{ steps.version.outputs.mod_version }}
+          name: KOLYA Visuals v${{ steps.version.outputs.mod_version }}
           generate_release_notes: true
           files: build/libs/*.jar
