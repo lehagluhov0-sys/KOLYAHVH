@@ -341,7 +341,7 @@ public final class EnoughCore {
 
         Path iconPath = net.fabricmc.loader.api.FabricLoader.getInstance()
 
-                .getModContainer("enoughvisuals")
+                .getModContainer("kolya_client")
 
                 .flatMap(c -> c.findPath("assets/kolya/logo/icon.png"))
 
