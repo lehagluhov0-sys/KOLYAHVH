@@ -28,7 +28,7 @@ public abstract class NametagsMixin {
         }
         if (module.icon.get()) {
             Text prefix = Text.literal("✦ ").styled(style -> style.withColor(module.colorize.get() ? tint : 0xFFB36BFF));
-            result = prefix.append(result);
+            result = prefix.copy().append(result);
         }
         return result;
     }
