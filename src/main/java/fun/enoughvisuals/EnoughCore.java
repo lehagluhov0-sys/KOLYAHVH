@@ -103,6 +103,7 @@ public final class EnoughCore {
                 new LowFire(),
                 new SmoothSwap(),
                 new DamageNumbers(),
+                new ChatHeads(),
                 new Animations(),
                 new WorldTweaks(),
                 new SkyBox(),

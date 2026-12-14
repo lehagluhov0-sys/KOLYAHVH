@@ -1,6 +1,8 @@
 package fun.enoughvisuals.mixins.minecraft.client.gui.hud;
 
 import fun.enoughvisuals.systems.modules.modules.visual.Animations;
+import fun.enoughvisuals.systems.modules.modules.visual.ChatHeads;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fun.enoughvisuals.systems.modules.modules.client.Globals;
 import fun.enoughvisuals.systems.modules.modules.utils.ChatHelper;
 import fun.enoughvisuals.utils.font.CustomFontRenderer;
@@ -40,6 +42,8 @@ public abstract class ChatHudMixin {
     @Shadow @Final private MinecraftClient client;
     @Shadow @Final private List<ChatHudLine> messages;
     @Shadow @Final private List<ChatHudLine.Visible> visibleMessages;
+
+    @Unique private int enough$chatHeadsLineCount;
     @Shadow private int scrolledLines;
     @Shadow private boolean hasUnreadNewMessages;
 
@@ -71,6 +75,44 @@ public abstract class ChatHudMixin {
         if (!Globals.chatEnabled()) return message;
         Globals.refreshVisibleAliasesFromPlayerList();
         return Globals.withLogoSpace(message);
+    }
+
+
+    @Inject(method = "addVisibleMessage", at = @At("HEAD"))
+    private void enough$chatHeadsBegin(ChatHudLine message, CallbackInfo ci) {
+        ChatHeads heads = ChatHeads.getInstance();
+        if (heads != null && heads.isEnabled()) {
+            heads.beginMessage(message.content());
+        }
+    }
+
+    @ModifyArg(
+            method = "addVisibleMessage",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/util/ChatMessages;breakRenderedChatMessageLines(Lnet/minecraft/text/StringVisitable;ILnet/minecraft/client/font/TextRenderer;)Ljava/util/List;"),
+            index = 1
+    )
+    private int enough$chatHeadsWrapWidth(int width) {
+        ChatHeads heads = ChatHeads.getInstance();
+        return heads != null && heads.isEnabled() ? heads.wrapWidth(width) : width;
+    }
+
+    @ModifyExpressionValue(
+            method = "addVisibleMessage",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/util/ChatMessages;breakRenderedChatMessageLines(Lnet/minecraft/text/StringVisitable;ILnet/minecraft/client/font/TextRenderer;)Ljava/util/List;")
+    )
+    private List<OrderedText> enough$chatHeadsCountLines(List<OrderedText> lines) {
+        enough$chatHeadsLineCount = lines.size();
+        return lines;
+    }
+
+    @Inject(method = "addVisibleMessage", at = @At("RETURN"))
+    private void enough$chatHeadsEnd(ChatHudLine message, CallbackInfo ci) {
+        ChatHeads heads = ChatHeads.getInstance();
+        if (heads != null && heads.isEnabled()) {
+            heads.endMessage(visibleMessages, enough$chatHeadsLineCount);
+        }
     }
 
     @Inject(
@@ -182,7 +224,13 @@ public abstract class ChatHudMixin {
 
             context.getMatrices().push();
             context.getMatrices().translate(0.0F, 0.0F, 50.0F);
-            context.drawTextWithShadow(textRenderer, line.content(), 0, textY, (textAlpha << 24) | 0xFFFFFF);
+            int chatTextColor = (textAlpha << 24) | 0xFFFFFF;
+            ChatHeads chatHeads = ChatHeads.getInstance();
+            int chatHeadOffset = chatHeads != null && chatHeads.isEnabled()
+                    ? chatHeads.drawHead(context, line, textY, chatTextColor)
+                    : 0;
+            context.drawTextWithShadow(textRenderer, line.content(), chatHeadOffset, textY, chatTextColor);
+            enough$renderGlobalsChatLogo(context, textRenderer, line.content(), textY, textAlpha);
             enough$renderGlobalsChatLogo(context, textRenderer, line.content(), textY, textAlpha);
             context.getMatrices().pop();
             context.getMatrices().pop();

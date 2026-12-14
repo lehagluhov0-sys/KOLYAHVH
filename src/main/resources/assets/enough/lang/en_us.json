@@ -23,6 +23,8 @@
   "modules.item_zoom.description": "Magnifies the item under the cursor in inventories",
   "modules.low_fire.name": "Low Fire",
   "modules.low_fire.description": "Moves the first-person fire overlay lower",
+  "modules.chat_heads.name": "Chat Heads",
+  "modules.chat_heads.description": "Shows player heads beside chat messages",
   "modules.damage_numbers.name": "Damage Numbers",
   "modules.damage_numbers.description": "Shows floating numbers when an entity's health changes",
   "modules.smooth_swap.name": "Smooth Swap",

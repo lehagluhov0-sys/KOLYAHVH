@@ -14,6 +14,7 @@ feature purpose as well as the module names.
 | LowFire | Low Fire | Adapted and registered |
 | SmoothSwap | Smooth Swap | Adapted and registered |
 | DamageNumbers | Damage Numbers | Adapted and registered |
+| ChatHeads | Chat Heads | Adapted and registered |
 
 ## Already covered by EnoughVisuals
 

@@ -23,6 +23,8 @@
   "modules.item_zoom.description": "Увеличивает предмет под курсором в инвентаре",
   "modules.low_fire.name": "Low Fire",
   "modules.low_fire.description": "Опускает огненный оверлей от лица игрока",
+  "modules.chat_heads.name": "Chat Heads",
+  "modules.chat_heads.description": "Показывает головы авторов рядом с сообщениями в чате",
   "modules.damage_numbers.name": "Damage Numbers",
   "modules.damage_numbers.description": "Показывает всплывающие числа при изменении здоровья",
   "modules.smooth_swap.name": "Smooth Swap",

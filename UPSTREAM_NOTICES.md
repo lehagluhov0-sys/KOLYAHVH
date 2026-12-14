@@ -18,6 +18,7 @@ EnoughVisuals module framework:
 - `LowFire`
 - `SmoothSwap`
 - `DamageNumbers`
+- `ChatHeads`
 
 Upstream source: https://github.com/ZeroCoder407/ZeroVisual/tree/main/1.21.4
 
