@@ -210,8 +210,8 @@ jobs:
           $format = [System.Drawing.StringFormat]::new()
           $format.Alignment = [System.Drawing.StringAlignment]::Center
           $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-          $graphics.DrawString("K", $font, $white, $rect = [System.Drawing.RectangleF]::new(16, 12, 224, 232)
-          $graphics.DrawString("K", $font, $white, $rect, $format), $format)
+          $rect = [System.Drawing.RectangleF]::new(16, 12, 224, 232)
+          $graphics.DrawString("K", $font, $white, $rect, $format)
           $bitmap.Save($iconPath, [System.Drawing.Imaging.ImageFormat]::Png)
           $format.Dispose(); $white.Dispose(); $font.Dispose(); $inner.Dispose(); $gradient.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
 
