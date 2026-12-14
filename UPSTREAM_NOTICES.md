@@ -1,14 +1,30 @@
 # Upstream acknowledgements
 
-KOLYA CLIENT uses the open-source Minecraft 1.21.4 Fabric project
-[EnoughVisuals](https://github.com/Wounsee/enoughvisuals-1.21) as its
-visual foundation. The source code is distributed under GNU GPL v3.
-Upstream package names are retained where needed for compatibility.
+## EnoughVisuals
 
-Third-party component notices and license files are retained in
-`cosmetic-build/` and `libs/`. Check those notices before redistributing
-a compiled build.
+The main Minecraft 1.21.4 Fabric client foundation is based on
+[EnoughVisuals](https://github.com/Wounsee/enoughvisuals-1.21).
+The upstream visual modules, GUI, HUD, resources and embedded components
+are retained. The source project is licensed under GNU GPL v3.
+The original package/resource namespaces are kept where needed for compatibility.
 
-[ZeroVisual](https://github.com/ZeroCoder407/ZeroVisual) is used only
-as a reference for feature-gap analysis at this stage. Its name and
-logo are not used as KOLYA CLIENT branding.
+## ZeroVisual
+
+The following ZeroVisual 1.21.4 module implementations were adapted to the
+EnoughVisuals module framework:
+
+- `CinematicCamera`
+- `ItemZoom`
+- `LowFire`
+
+Upstream source: https://github.com/ZeroCoder407/ZeroVisual/tree/main/1.21.4
+
+The adapted modules remain under GNU GPL v3. A copy of the GPL text is included
+at `LICENSES/ZEROVISUAL-GPL-3.0.txt`. The ZeroVisual name and logo are not used
+as KOLYA CLIENT branding.
+
+## Third-party components
+
+Third-party component notices and license files from the EnoughVisuals source
+are retained in `cosmetic-build/` and `libs/`. Review those notices and the
+applicable licenses before redistributing a compiled build.

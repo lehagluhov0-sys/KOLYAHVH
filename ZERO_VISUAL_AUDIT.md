@@ -1,91 +1,56 @@
 # ZeroVisual 1.21.4 feature-gap audit
 
-This is a filename-level first pass. Similar names can still have different behavior, and differently named modules can overlap. No ZeroVisual code is copied into the runtime by this report.
+This audit compares features with the EnoughVisuals base and tracks the first
+selected ports. Similar module names are not automatically treated as proof
+that two implementations are identical; the comparisons below consider the
+feature purpose as well as the module names.
 
-## Same-name or mapped matches
+## Adapted into KOLYA CLIENT
 
-- Ambience
-- Animations
-- AspectRatio
-- AutoReconnect
-- AutoSprint
-- ChinaHat
-- CinematicCamera
-- Cooldowns
-- Crosshair
-- Freelook
-- Friends
-- FullBright
-- HitColor
-- HitParticles
-- HitSound
-- ItemPhysics
-- ItemZoom
-- JumpCircles
-- KillEffect
-- LowFire
-- MotionBlur
-- TargetEsp
-- Trails
-- ViewModel
-- Zoom
+| ZeroVisual module | KOLYA CLIENT module | Status |
+|---|---|---|
+| CinematicCamera | Cinematic Camera | Adapted and registered |
+| ItemZoom | Item Zoom | Adapted and registered |
+| LowFire | Low Fire | Adapted and registered |
 
-## Candidates requiring code-level review
+## Already covered by EnoughVisuals
 
-- ArmorHud
-- AutoTool
-- BlockOutline
-- Cape
-- ChatHeads
-- ChatTweaks
-- ClickGui
-- Compass
-- Coordinates
-- CrystalOptimizer
-- CustomSky
-- DamageNumbers
-- EmoteMenu
-- EntityCulling
-- FightHelper
-- FireFlies
-- GlintColor
-- Halo
-- HitboxColor
-- HudStyle
-- InfoHud
-- Keystrokes
-- LiteDrops
-- LowHealth
-- MainMenu
-- Minimap
-- ModuleList
+These features are not duplicated as separate ZeroVisual modules:
+
+- Ambience, Animations, AspectRatio, ChinaHat, Crosshair, Freelook, FullBright,
+  HitColor, HitParticles, ItemPhysics, JumpCircles, KillEffect, MotionBlur,
+  TargetESP, Trails, ViewModel and Zoom.
+- NoHurtCam functionality is covered by the existing NoRender hurt-camera setting.
+- CustomSky, NoWeather and TimeChanger overlap the existing SkyBox, Ambience and
+  Custom World systems.
+- BlockOutline and HitboxColor overlap the existing BlockOverlay and
+  CustomHitbox functionality.
+- HUD components such as ArmorHud, Cooldowns, TargetHud, Watermark and
+  Notifications overlap widgets already provided by the EnoughVisuals HUD.
+- ParticleLimit overlaps the particle controls in the existing Optimization module.
+- EmoteMenu, Pet, Cape and Wings overlap existing EnoughVisuals cosmetics and
+  character/emotion systems.
+
+## Remaining candidates for review
+
+These are not yet integrated. Each requires code-level porting and testing against
+the EnoughVisuals framework before it can be considered part of the client:
+
+- ChatHeads, ChatTweaks
+- Minimap, Nametags
+- DamageNumbers, GlintColor, Seasons, ShieldColor
+- SmoothSwap, ScreenshotPlus
 - MusicMenu
-- Nametags
-- NoHurtCam
-- Notifications
-- NoWeather
-- NowPlaying
-- ParticleLimit
-- Pet
-- PlayerView
-- PlayWithFriends
-- Potions
-- Saturation
-- ScreenshotPlus
-- Seasons
-- ShieldColor
-- SmoothSwap
-- Social
-- TargetHud
-- TimeChanger
-- TotemCounter
-- TotemPop
-- Watermark
-- Waypoints
-- Wings
+- CrystalOptimizer, EntityCulling, LiteDrops
 
-## Source
+## Excluded from this visual-first integration
+
+- PlayWithFriends: depends on a separate relay/network feature set and is outside
+  the current visual-module scope.
+- AutoTool and other automation-oriented features are not part of this visual-first
+  port.
+
+## Sources
 
 - EnoughVisuals: https://github.com/Wounsee/enoughvisuals-1.21
 - ZeroVisual 1.21.4: https://github.com/ZeroCoder407/ZeroVisual/tree/main/1.21.4
-
