@@ -1,10 +1,8 @@
 package fun.enoughvisuals;
 
 /**
- * KOLYA CLIENT identity constants.
- *
- * The original package namespace is retained for compatibility with the
- * upstream EnoughVisuals source while the visible client identity is rebranded.
+ * KOLYA CLIENT identity. The upstream package namespace is retained
+ * to preserve compatibility with the original EnoughVisuals code.
  */
 public final class Info {
     public static final String MOD_ID = "kolya_client";

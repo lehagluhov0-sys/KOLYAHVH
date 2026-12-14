@@ -1,0 +1,48 @@
+# Build output and caches
+/.gradle/
+/.gradle-user/
+/build/
+/out/
+/bin/
+/run/
+/logs/
+/config/
+/mappings/
+/skidfuscator/mappings/
+/scripts/*.class
+*.zip
+*.tar.gz
+
+# Embedded cosmetic build: keep sources and the Gradle wrapper, not caches.
+/cosmetic-build/.gradle/
+/cosmetic-build/build/
+/cosmetic-build/**/.gradle/
+/cosmetic-build/**/build/
+/cosmetic-build/.idea/
+
+# IDE and tooling state
+/.idea/
+*.iml
+.vscode/
+.obsidian/
+/.codex-temp/
+/.zcode/
+/.claude/
+
+# Local leftovers
+/backups/
+/OBSIDIAN/
+/docs/
+/META-INF/
+/net/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets and machine-specific settings
+local.properties
+enoughvisuals-dev.properties
+*.env
+.env*
