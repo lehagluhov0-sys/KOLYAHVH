@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, audit/zerovisual-visual-parity]
     paths:
+      - ".github/workflows/**"
       - "src/**"
       - "build.gradle"
       - "gradle.properties"
