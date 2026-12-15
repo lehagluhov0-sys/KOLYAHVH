@@ -14,6 +14,17 @@ KOLYA Visuals собирает визуальные эффекты, настра
 | Java | 21 |
 | Основная целевая платформа | Windows PC |
 
+## Обязательные зависимости для установки
+
+Для запуска KOLYA Visuals нужны:
+
+- **Minecraft Java Edition 1.21.4**.
+- **Fabric Loader 0.18.4 или новее**.
+- **Fabric API 0.119.4+1.21.4** — обязательно установить отдельно.
+- **Java 21**.
+
+Скачайте Fabric API именно для Minecraft 1.21.4 и поместите файл `fabric-api-*.jar` в папку `mods` вместе с `kolya-visuals-*.jar`. Одного Fabric Loader недостаточно. Если используете другие Fabric-моды, их зависимости устанавливаются по их требованиям.
+
 ![KOLYA Visuals emblem](src/main/resources/assets/kolya/logo/emblem.svg)
 
 ## Визуальная основа EnoughVisuals
