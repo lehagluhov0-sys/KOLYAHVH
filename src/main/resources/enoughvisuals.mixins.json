@@ -6,7 +6,6 @@
   "mixins": [
     "minecraft.client.WindowTitleMixin",
     "minecraft.client.KeyInputMixin",
-    "minecraft.client.MinecraftClientRenderMixin",
     "minecraft.client.MinecraftClientPvPSaveMixin",
     "minecraft.client.font.TextRendererNameProtectMixin",
     "minecraft.client.gui.DrawContextNameProtectMixin",
@@ -27,7 +26,6 @@
     "minecraft.client.gui.hud.PlayerListHudNameProtectMixin",
     "minecraft.client.gui.hud.PlayerListHudInsetMixin",
     "minecraft.client.option.AutoServerListMixin",
-    "minecraft.client.option.InactivityFpsLimiterOptimizationMixin",
     "minecraft.client.gui.hud.MixinInGameOverlayRenderer",
     "minecraft.client.network.MixinClientPlayerEntity",
     "minecraft.client.network.ClientPlayNetworkHandlerPvPSaveMixin",
