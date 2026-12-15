@@ -9,6 +9,8 @@ on:
       - "build.gradle"
       - "gradle.properties"
       - "settings.gradle"
+      - "README.md"
+      - "docs/**"
       - "cosmetic-build/**"
       - "libs/**"
   workflow_dispatch:
