@@ -1,7 +1,6 @@
 package fun.enoughvisuals.mixins.minecraft.client.render;
 
 import fun.enoughvisuals.systems.modules.api.ModuleManager;
-import fun.enoughvisuals.systems.modules.modules.utils.Optimization;
 import fun.enoughvisuals.systems.modules.modules.visual.AspectRatio;
 import fun.enoughvisuals.systems.modules.modules.visual.NoRender;
 import fun.enoughvisuals.systems.modules.modules.visual.Zoom;
@@ -24,11 +23,6 @@ public abstract class GameRendererMixin {
     @Shadow
     public abstract float getFarPlaneDistance();
 
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void enough$skipOptimizedFrame(RenderTickCounter tickCounter, boolean tick, CallbackInfo ci) {
-        if (!Optimization.shouldRenderFrame()) ci.cancel();
-    }
-
     @Inject(method = "render", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/render/GameRenderer;renderWorld(Lnet/minecraft/client/render/RenderTickCounter;)V",
             shift = At.Shift.AFTER))
@@ -47,31 +41,22 @@ public abstract class GameRendererMixin {
             ci.cancel();
         }
     }
+
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void onGetFov(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Float> cir) {
         float result = cir.getReturnValue();
         Zoom zoom = Zoom.getInstance();
-
-        if (zoom != null) {
-            float mult = (float) zoom.getFovMultiplier(tickDelta);
-            result *= mult;
-        }
-
+        if (zoom != null) result *= (float) zoom.getFovMultiplier(tickDelta);
         cir.setReturnValue(result);
     }
+
     @Inject(method = "getBasicProjectionMatrix", at = @At("HEAD"), cancellable = true)
     private void onGetBasicProjectionMatrix(float fovDegrees, CallbackInfoReturnable<Matrix4f> cir) {
         AspectRatio module = ModuleManager.getInstance().get(AspectRatio.class);
-
         if (module != null && module.isEnabled()) {
             Matrix4f matrix4f = new Matrix4f();
-
-            float customRatio = module.getRatio();
-
-            float fovRadians = fovDegrees * ((float)Math.PI / 180F);
-
-            matrix4f.perspective(fovRadians, customRatio, 0.05F, this.getFarPlaneDistance());
-
+            float fovRadians = fovDegrees * ((float) Math.PI / 180F);
+            matrix4f.perspective(fovRadians, module.getRatio(), 0.05F, this.getFarPlaneDistance());
             cir.setReturnValue(matrix4f);
         }
     }

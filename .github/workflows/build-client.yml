@@ -2,13 +2,15 @@ name: Build KOLYA Visuals
 
 on:
   push:
-    branches: [main, audit/zerovisual-visual-parity]
+    branches: [main, audit/zerovisual-visual-parity, audit/performance-stability]
     paths:
       - ".github/workflows/**"
       - "src/**"
       - "build.gradle"
       - "gradle.properties"
       - "settings.gradle"
+      - "README.md"
+      - "docs/**"
       - "cosmetic-build/**"
       - "libs/**"
   workflow_dispatch:

@@ -8,9 +8,6 @@ import fun.enoughvisuals.systems.modules.settings.SliderSetting;
 import net.minecraft.client.option.GraphicsMode;
 import net.minecraft.particle.ParticlesMode;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 @Register(
         name = "Optimization",
         id = "optimization",
@@ -18,8 +15,6 @@ import java.util.concurrent.ConcurrentHashMap;
         category = Category.UTILS
 )
 public final class Optimization extends Module {
-    private static final int VANILLA_UNLIMITED_FPS = 260;
-    private static final int FULL_RENDER_BUDGET_FPS = 240;
     private static Optimization instance;
 
     public final BooleanSetting minecraftSettings = add(new BooleanSetting(
@@ -44,24 +39,15 @@ public final class Optimization extends Module {
     public final SliderSetting entityDistance = add(new SliderSetting(
             "Дистанция сущностей", "entity_distance", "Множитель встроенной дистанции сущностей",
             50, 50, 100, 5, "%"));
-    public final BooleanSetting threadBoost = add(new BooleanSetting(
-            "Приоритет потоков", "thread_boost", "Повышает приоритет render и chunk-worker потоков", true));
 
     private Integer originalViewDistance;
     private Boolean originalAo;
-    private Integer originalMaxFps;
-    private Boolean originalRawMouse;
-    private Boolean originalVsync;
     private GraphicsMode originalGraphicsMode;
     private ParticlesMode originalParticlesMode;
     private Double originalEntityDistance;
 
-    private Thread renderThread;
-    private int originalRenderThreadPriority = Thread.NORM_PRIORITY;
-    private final Map<Thread, Integer> originalWorkerPriorities = new ConcurrentHashMap<>();
     private int tickCounter;
     private int currentParticleCount;
-    private final OptimizationFrameScheduler frameScheduler = new OptimizationFrameScheduler();
 
     public Optimization() {
         instance = this;
@@ -79,29 +65,23 @@ public final class Optimization extends Module {
         instance = this;
         tickCounter = 0;
         currentParticleCount = 0;
-        captureOriginalOptions();
-        applyThreadBoost();
-        applyMinecraftSettings();
-        frameScheduler.allowAll();
+        if (minecraftSettings.get()) applyMinecraftSettings();
     }
 
     @Override
     protected void onDisable() {
         restoreOptions();
-        restoreThreadPriorities();
-        frameScheduler.allowAll();
     }
 
     @Override
     public void onTick() {
         tickCounter++;
         currentParticleCount = 0;
-        if (tickCounter % 20 == 0) applyMinecraftSettings();
-        if (threadBoost.get()) {
-            if (renderThread == null) applyThreadBoost();
-            else if (tickCounter % 100 == 0) tuneWorkerThreads();
-        } else if (renderThread != null || !originalWorkerPriorities.isEmpty()) {
-            restoreThreadPriorities();
+
+        if (minecraftSettings.get()) {
+            if (tickCounter % 20 == 0) applyMinecraftSettings();
+        } else {
+            restoreOptions();
         }
     }
 
@@ -122,68 +102,38 @@ public final class Optimization extends Module {
                 && optimization.minecraftSettings.get() && optimization.simpleLeaves.get();
     }
 
-    public static boolean forceUnlimitedFps() {
-        Optimization optimization = instance;
-        return optimization != null && optimization.isEnabled();
-    }
-
-    public static void tickFrame() {
-        Optimization optimization = instance;
-        if (optimization == null || !optimization.isEnabled()) {
-            if (optimization != null) optimization.frameScheduler.allowAll();
-            return;
-        }
-        optimization.frameScheduler.tick(System.nanoTime(), FULL_RENDER_BUDGET_FPS, true);
-    }
-
-    public static boolean shouldRenderFrame() {
-        Optimization optimization = instance;
-        return optimization == null || !optimization.isEnabled() || optimization.frameScheduler.shouldRender();
-    }
-
     private void captureOriginalOptions() {
         if (mc.options == null) return;
         if (originalViewDistance == null) originalViewDistance = mc.options.getViewDistance().getValue();
         if (originalAo == null) originalAo = mc.options.getAo().getValue();
-        if (originalMaxFps == null) originalMaxFps = mc.options.getMaxFps().getValue();
-        if (originalRawMouse == null) originalRawMouse = mc.options.getRawMouseInput().getValue();
-        if (originalVsync == null) originalVsync = mc.options.getEnableVsync().getValue();
         if (originalGraphicsMode == null) originalGraphicsMode = mc.options.getGraphicsMode().getValue();
         if (originalParticlesMode == null) originalParticlesMode = mc.options.getParticles().getValue();
         if (originalEntityDistance == null) originalEntityDistance = mc.options.getEntityDistanceScaling().getValue();
     }
 
     private void applyMinecraftSettings() {
-        if (mc.options == null) return;
+        if (mc.options == null || !minecraftSettings.get()) return;
         captureOriginalOptions();
         boolean reloadRenderer = false;
 
-        if (mc.options.getEnableVsync().getValue()) mc.options.getEnableVsync().setValue(false);
-        if (!mc.options.getRawMouseInput().getValue()) mc.options.getRawMouseInput().setValue(true);
-        if (mc.options.getMaxFps().getValue() != VANILLA_UNLIMITED_FPS) {
-            mc.options.getMaxFps().setValue(VANILLA_UNLIMITED_FPS);
+        int viewDistance = chunkDistance.get().intValue();
+        if (mc.options.getViewDistance().getValue() != viewDistance) {
+            mc.options.getViewDistance().setValue(viewDistance);
+            reloadRenderer = true;
         }
-
-        if (minecraftSettings.get()) {
-            int viewDistance = chunkDistance.get().intValue();
-            if (mc.options.getViewDistance().getValue() != viewDistance) {
-                mc.options.getViewDistance().setValue(viewDistance);
+        if (fastGraphics.get()) {
+            if (mc.options.getAo().getValue()) mc.options.getAo().setValue(false);
+            if (mc.options.getGraphicsMode().getValue() != GraphicsMode.FAST) {
+                mc.options.getGraphicsMode().setValue(GraphicsMode.FAST);
                 reloadRenderer = true;
             }
-            if (fastGraphics.get()) {
-                if (mc.options.getAo().getValue()) mc.options.getAo().setValue(false);
-                if (mc.options.getGraphicsMode().getValue() != GraphicsMode.FAST) {
-                    mc.options.getGraphicsMode().setValue(GraphicsMode.FAST);
-                    reloadRenderer = true;
-                }
-            }
-            if (minimalParticles.get() && mc.options.getParticles().getValue() != ParticlesMode.MINIMAL) {
-                mc.options.getParticles().setValue(ParticlesMode.MINIMAL);
-            }
-            double distanceScale = entityDistance.get() / 100.0;
-            if (Math.abs(mc.options.getEntityDistanceScaling().getValue() - distanceScale) > 0.001) {
-                mc.options.getEntityDistanceScaling().setValue(distanceScale);
-            }
+        }
+        if (minimalParticles.get() && mc.options.getParticles().getValue() != ParticlesMode.MINIMAL) {
+            mc.options.getParticles().setValue(ParticlesMode.MINIMAL);
+        }
+        double distanceScale = entityDistance.get() / 100.0;
+        if (Math.abs(mc.options.getEntityDistanceScaling().getValue() - distanceScale) > 0.001) {
+            mc.options.getEntityDistanceScaling().setValue(distanceScale);
         }
 
         if (reloadRenderer && mc.worldRenderer != null) mc.worldRenderer.reload();
@@ -197,9 +147,6 @@ public final class Optimization extends Module {
             reloadRenderer = true;
         }
         if (originalAo != null) mc.options.getAo().setValue(originalAo);
-        if (originalMaxFps != null) mc.options.getMaxFps().setValue(originalMaxFps);
-        if (originalRawMouse != null) mc.options.getRawMouseInput().setValue(originalRawMouse);
-        if (originalVsync != null) mc.options.getEnableVsync().setValue(originalVsync);
         if (originalGraphicsMode != null) {
             mc.options.getGraphicsMode().setValue(originalGraphicsMode);
             reloadRenderer = true;
@@ -210,58 +157,8 @@ public final class Optimization extends Module {
 
         originalViewDistance = null;
         originalAo = null;
-        originalMaxFps = null;
-        originalRawMouse = null;
-        originalVsync = null;
         originalGraphicsMode = null;
         originalParticlesMode = null;
         originalEntityDistance = null;
-    }
-
-    private void applyThreadBoost() {
-        if (!threadBoost.get()) return;
-        try {
-            renderThread = Thread.currentThread();
-            originalRenderThreadPriority = renderThread.getPriority();
-            renderThread.setPriority(Math.min(Thread.MAX_PRIORITY, 8));
-        } catch (Throwable ignored) {
-        }
-        tuneWorkerThreads();
-    }
-
-    private void tuneWorkerThreads() {
-        if (!threadBoost.get()) return;
-        try {
-            for (Thread thread : Thread.getAllStackTraces().keySet()) {
-                if (thread == null || !thread.isAlive()) continue;
-                String name = thread.getName();
-                boolean chunkWorker = name.contains("Chunk Render")
-                        || name.contains("Chunk Renderer")
-                        || name.contains("Sodium Chunk")
-                        || name.contains("Main-Worker")
-                        || name.contains("Worker-Main");
-                if (!chunkWorker) continue;
-                originalWorkerPriorities.putIfAbsent(thread, thread.getPriority());
-                if (thread.getPriority() < 7) thread.setPriority(7);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private void restoreThreadPriorities() {
-        if (renderThread != null) {
-            try {
-                renderThread.setPriority(originalRenderThreadPriority);
-            } catch (Throwable ignored) {
-            }
-            renderThread = null;
-        }
-        for (Map.Entry<Thread, Integer> entry : originalWorkerPriorities.entrySet()) {
-            try {
-                if (entry.getKey().isAlive()) entry.getKey().setPriority(entry.getValue());
-            } catch (Throwable ignored) {
-            }
-        }
-        originalWorkerPriorities.clear();
     }
 }
