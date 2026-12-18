@@ -2,7 +2,18 @@ name: Build KOLYA Visuals
 
 on:
   push:
-    branches: [main, audit/zerovisual-visual-parity, audit/performance-stability]
+    branches: [main, audit/zerovisual-visual-parity, audit/performance-stability, compat/fabric-loader-0.17.2]
+    paths:
+      - ".github/workflows/**"
+      - "src/**"
+      - "build.gradle"
+      - "gradle.properties"
+      - "settings.gradle"
+      - "README.md"
+      - "docs/**"
+      - "cosmetic-build/**"
+      - "libs/**"
+  pull_request:
     paths:
       - ".github/workflows/**"
       - "src/**"
